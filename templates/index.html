@@ -1,0 +1,248 @@
+<!DOCTYPE html>
+<html lang="pt-br">
+
+<head>
+<meta charset="UTF-8">
+<title>Oficina Souza</title>
+
+<style>
+
+body{
+    background:#0f0f0f;
+    color:white;
+    font-family:Arial;
+    padding:30px;
+}
+
+h1{ color:#00ff88; }
+
+.card{
+    background:#1b1b1b;
+    padding:20px;
+    border-radius:15px;
+    margin-bottom:20px;
+}
+
+input, select{
+    width:100%;
+    padding:12px;
+    margin-top:10px;
+    background:#2b2b2b;
+    border:none;
+    color:white;
+    border-radius:10px;
+}
+
+button{
+    width:100%;
+    padding:12px;
+    margin-top:15px;
+    background:#00aa55;
+    border:none;
+    color:white;
+    border-radius:10px;
+    font-weight:bold;
+    cursor:pointer;
+}
+
+button:hover{ background:#008844; }
+
+.btn-apagar{ background:#cc3333; }
+.btn-apagar:hover{ background:#aa1111; }
+
+.grid{
+    display:grid;
+    grid-template-columns:1fr 1fr;
+    gap:20px;
+}
+
+.servico{
+    background:#2b2b2b;
+    padding:15px;
+    border-radius:10px;
+    margin-top:15px;
+}
+
+.checkbox{
+    width:auto;
+    transform:scale(1.5);
+    margin-right:10px;
+}
+
+.entrada{color:#00ff88;}
+.saida{color:#ff5555;}
+
+</style>
+
+</head>
+
+<body>
+
+<h1>Oficina Souza</h1>
+
+<!-- RESUMO -->
+<div class="card">
+
+<h2>Resumo Financeiro</h2>
+
+<p class="entrada">Entradas: R$ {{ total_entradas }}</p>
+<p class="saida">Saídas: R$ {{ total_saidas }}</p>
+<p>Lucro: R$ {{ lucro }}</p>
+
+</div>
+
+<div class="grid">
+
+<!-- ENTRADA -->
+<div class="card">
+
+<h2>Nova Entrada</h2>
+
+<form action="/adicionar_entrada" method="POST">
+
+<input name="cliente" placeholder="Cliente" required>
+<input name="veiculo" placeholder="Veículo" required>
+<input name="servico" placeholder="Serviço" required>
+
+<select name="mecanico" required>
+<option>Fernando</option>
+<option>Paulo</option>
+<option>Paulo Cezar</option>
+</select>
+
+<select name="pagamento" required>
+<option>Pix</option>
+<option>Cartão</option>
+<option>Dinheiro</option>
+</select>
+
+<input type="number" name="valor" placeholder="Valor" required>
+<input type="date" name="data" required>
+
+<button>Adicionar Entrada</button>
+
+</form>
+
+</div>
+
+<!-- SAÍDA DINÂMICA -->
+<div class="card">
+
+<h2>Nova Saída</h2>
+
+<form action="/adicionar_saida" method="POST">
+
+<input name="descricao" placeholder="Descrição" required>
+
+<select name="tipo" id="tipoSaida" onchange="mostrarFuncionario()" required>
+
+<option value="">Tipo de Saída</option>
+<option value="Funcionário">Funcionário</option>
+<option value="Energia">Energia</option>
+<option value="Água">Água</option>
+<option value="Peças">Peças</option>
+<option value="Outros">Outros</option>
+
+</select>
+
+<div id="boxFuncionario" style="display:none;">
+
+<select name="funcionario">
+<option>Fernando</option>
+<option>Paulo</option>
+<option>Paulo Cezar</option>
+</select>
+
+</div>
+
+<input type="number" name="valor" placeholder="Valor da saída (R$)" step="0.01" required>
+<input type="date" name="data" required>
+
+<button>Adicionar Saída</button>
+
+</form>
+
+</div>
+
+</div>
+
+<!-- SERVIÇOS -->
+<div class="card">
+
+<h2>Serviços Realizados</h2>
+
+<form action="/apagar_servicos" method="POST">
+
+{% for item in entradas %}
+
+<div class="servico">
+
+<input type="checkbox" name="servicos" value="{{ loop.index0 }}" class="checkbox">
+
+<p><b>Cliente:</b> {{ item.cliente }}</p>
+<p><b>Serviço:</b> {{ item.servico }}</p>
+<p><b>Valor:</b> R$ {{ item.valor }}</p>
+<p><b>Data:</b> {{ item.data }}</p>
+
+</div>
+
+{% endfor %}
+
+<button class="btn-apagar">Apagar Serviços</button>
+
+</form>
+
+</div>
+
+<!-- SAÍDAS -->
+<div class="card">
+
+<h2>Saídas Registradas</h2>
+
+<form action="/apagar_saidas" method="POST">
+
+{% for item in saidas %}
+
+<div class="servico">
+
+<input type="checkbox" name="saidas" value="{{ loop.index0 }}" class="checkbox">
+
+<p><b>Descrição:</b> {{ item.descricao }}</p>
+<p><b>Tipo:</b> {{ item.tipo }}</p>
+
+{% if item.funcionario %}
+<p><b>Funcionário:</b> {{ item.funcionario }}</p>
+{% endif %}
+
+<p class="saida"><b>Valor:</b> R$ {{ item.valor }}</p>
+<p><b>Data:</b> {{ item.data }}</p>
+
+</div>
+
+{% endfor %}
+
+<button class="btn-apagar">Apagar Saídas</button>
+
+</form>
+
+</div>
+
+<script>
+
+function mostrarFuncionario(){
+
+    let tipo = document.getElementById("tipoSaida").value;
+    let box = document.getElementById("boxFuncionario");
+
+    if(tipo === "Funcionário"){
+        box.style.display = "block";
+    } else {
+        box.style.display = "none";
+    }
+
+}
+
+</script>
+
+</body>
+</html>
